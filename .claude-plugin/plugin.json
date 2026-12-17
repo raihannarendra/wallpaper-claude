@@ -1,0 +1,11 @@
+{
+  "name": "retro-pixel-nippon",
+  "version": "0.2.0",
+  "description": "Wallpaper ASCII bernuansa Jepang yang selalu bergerak: Fuji, sakura, koi, hotaru, bulan, dan lentera. Pilih lewat /wallpaper.",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "raihannarendra"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/raihannarendra/wallpaper-claude"
+}

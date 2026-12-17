@@ -1,0 +1,13 @@
+{
+  "name": "wallpaper-claude",
+  "description": "Wallpaper ASCII bernuansa Jepang untuk Claude Code",
+  "owner": {
+    "name": "raihannarendra"
+  },
+  "plugins": [
+    {
+      "name": "retro-pixel-nippon",
+      "source": "./"
+    }
+  ]
+}
