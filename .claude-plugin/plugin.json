@@ -1,7 +1,7 @@
 {
   "name": "retro-pixel-nippon",
-  "version": "0.2.0",
-  "description": "Wallpaper ASCII bernuansa Jepang yang selalu bergerak: Fuji, sakura, koi, hotaru, bulan, dan lentera. Pilih lewat /wallpaper.",
+  "version": "0.3.0",
+  "description": "Wallpaper ASCII bergerak: tema Jepang (Fuji, sakura, koi, hotaru, bulan, lentera) dan ibukota dunia (Jakarta, Kuala Lumpur, Tokyo, Seoul, Paris, London, Roma, Kairo). Pilih lewat /wallpaper.",
   "types": "./types/index.d.ts",
   "author": {
     "name": "raihannarendra"

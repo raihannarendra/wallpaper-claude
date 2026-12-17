@@ -80,6 +80,8 @@ const SOUND: ThemeSound = {
   },
 }
 
+const GROUPS = ['Ibukota', 'Nippon'] as const
+
 const ABOUT: Record<string, string> = {
   fuji: 'Gunung Fuji, matahari retro, sakura melayang',
   sakura: 'Dahan sakura, kelopak jatuh (terang)',
@@ -87,6 +89,14 @@ const ABOUT: Record<string, string> = {
   hotaru: 'Kunang-kunang di atas rerumputan',
   tsuki: 'Bulan sabit, awan berarak, pagoda',
   lentera: 'Lampion merah berayun, malam festival',
+  jakarta: 'Indonesia: Monas saat senja',
+  kualalumpur: 'Malaysia: menara kembar di malam hari',
+  tokyo: 'Jepang: Tokyo Tower dan lampu kota',
+  seoul: 'Korea Selatan: menara di bukit Namsan',
+  paris: 'Prancis: Menara Eiffel di pagi hari (terang)',
+  london: 'Inggris: menara jam Westminster saat hujan',
+  roma: 'Italia: Colosseum di siang hari (terang)',
+  kairo: 'Mesir: piramida saat matahari terbenam',
 }
 
 // ---------- applying a wallpaper ----------
@@ -128,7 +138,7 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'wallpaper',
-      description: 'Pilih wallpaper ASCII Jepang (fuji, sakura, koi, hotaru, tsuki, lentera)',
+      description: 'Pilih wallpaper ASCII: Nippon (fuji, sakura, koi...) atau ibukota (jakarta, paris, london...)',
     })
     const saved = await $.store.get('scene')
     await apply($, typeof saved === 'string' ? saved : 'fuji')
@@ -157,22 +167,27 @@ export const register: Register = on => {
 
     return (
       <Box flexDirection="column">
-        <Text bold>Wallpaper ASCII Nippon: klik salah satu untuk memakainya</Text>
-        <Box flexWrap="wrap">
-          {SCENES.map(scene => (
-            <Button key={scene.id} label={scene.name} onPress={() => apply($, scene.id)}>
-              <Box flexDirection="column" width={Svg !== undefined ? 180 : undefined}>
-                {Svg !== undefined && <Svg source={sceneSvg(scene.id, true)} alt={scene.name} width={176} height={99} />}
-                <Text bold>
-                  {scene.name}
-                  {scene.id === chosen ? ' ✓' : ''}
-                </Text>
-                <Text dimColor>{ABOUT[scene.id] ?? ''}</Text>
-              </Box>
-            </Button>
-          ))}
-        </Box>
-        <Text dimColor>Atau ketik langsung: /wallpaper fuji, sakura, koi, hotaru, tsuki, lentera</Text>
+        <Text bold>Wallpaper ASCII: klik salah satu untuk memakainya</Text>
+        {GROUPS.map(group => (
+          <Box key={group} flexDirection="column">
+            <Text dimColor>{group === 'Nippon' ? 'Nippon' : 'Ibukota dunia'}</Text>
+            <Box flexWrap="wrap">
+              {SCENES.filter(scene => scene.group === group).map(scene => (
+                <Button key={scene.id} label={scene.name} onPress={() => apply($, scene.id)}>
+                  <Box flexDirection="column" width={Svg !== undefined ? 180 : undefined}>
+                    {Svg !== undefined && <Svg source={sceneSvg(scene.id, true)} alt={scene.name} width={176} height={99} />}
+                    <Text bold>
+                      {scene.name}
+                      {scene.id === chosen ? ' ✓' : ''}
+                    </Text>
+                    <Text dimColor>{ABOUT[scene.id] ?? ''}</Text>
+                  </Box>
+                </Button>
+              ))}
+            </Box>
+          </Box>
+        ))}
+        <Text dimColor>Atau ketik langsung: /wallpaper {SCENES.map(scene => scene.id).join(', ')}</Text>
       </Box>
     )
   })

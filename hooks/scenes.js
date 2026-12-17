@@ -378,13 +378,320 @@ function lentera(isThumb) {
   return wrap(p, ['#0e060f', '#1e0d1d', '#2e1420'], '#ffffff10', css, body, glow)
 }
 
+// ---------------------------------------------------------------- capitals
+
+function starField(n, seed, maxY) {
+  const r = rng(seed)
+  let out = ''
+  for (let i = 0; i < n; i++) {
+    const x = Math.floor(r() * W)
+    const y = Math.floor(r() * maxY)
+    out += `<rect class="tw" x="${x}" y="${y}" width="1" height="1" fill="#ffffff" style="animation-delay:${-(i % 7) * 0.7}s"/>`
+  }
+  return out
+}
+
+/** a row of buildings across the foot, some windows lit */
+function skyline(p, seed, row0, rows, body, win, density = 0.45) {
+  const r = rng(seed)
+  const at = []
+  let c = 0
+  while (c < 80) {
+    const w = 3 + Math.floor(r() * 5)
+    const h = Math.floor(rows * (0.3 + r() * 0.7))
+    for (let i = 0; i < w; i++) at[c + i] = { h, s: c, w }
+    c += w + (r() > 0.7 ? 1 : 0)
+  }
+  const art = grid(80, rows, (col, row) => {
+    const b = at[col]
+    if (!b || row < rows - b.h) return ' '
+    const inner = col > b.s && col < b.s + b.w - 1 && row > rows - b.h && row % 2 === 1
+    return inner && r() < density ? 'w' : 'b'
+  })
+  return p.sprite(art, { b: body, w: win }, 0, row0)
+}
+
+/** little lights driving along the foot */
+function traffic(p, row, n, seed) {
+  if (p.isThumb) return ''
+  const r = rng(seed)
+  let out = ''
+  for (let i = 0; i < n; i++) {
+    const right = i % 2 === 0
+    const dur = 26 + Math.floor(r() * 20)
+    out += p.sprite([right ? 'hh' : 'tt'], { h: '#fff1a8', t: '#ff4d4d' }, 0, row + (right ? 0 : 1), {
+      glyph: false,
+      cls: right ? 'swimR' : 'swimL',
+      style: anim(dur, Math.floor(r() * dur), 3),
+    })
+  }
+  return out
+}
+
+function birds(p, n, seed, color) {
+  if (p.isThumb) return ''
+  const r = rng(seed)
+  let out = ''
+  for (let i = 0; i < n; i++) {
+    const dur = 60 + Math.floor(r() * 40)
+    out += p.sprite(['b b', ' b '], { b: color }, 0, 4 + Math.floor(r() * 18), {
+      glyph: false,
+      cls: 'drift',
+      style: `animation-duration:${dur}s;animation-delay:${-Math.floor(r() * dur)}s`,
+    })
+  }
+  return out
+}
+
+function water(p, row, rows, deep, shine, seed) {
+  const r = rng(seed)
+  const art = grid(80, rows, () => 'd')
+  let out = p.sprite(art, { d: deep }, 0, row, { glyph: false })
+  for (let i = 0; i < 26; i++) {
+    out += p.sprite(['ss'], { s: shine }, Math.floor(r() * 78), row + Math.floor(r() * rows), {
+      glyph: false,
+      cls: 'tw',
+      style: `animation-delay:${-(i % 5)}s`,
+    })
+  }
+  return out
+}
+
+function jakarta(isThumb) {
+  const p = new Painter(101, isThumb, 'jakarta-')
+  const rows = 36
+  const monas = grid(17, rows, (c, r) => {
+    const dx = c - 8
+    if (r < 4) {
+      // the golden flame
+      const half = r === 0 ? 0 : r < 3 ? 1 : 0
+      return Math.abs(dx) <= half ? (r < 2 ? 'f' : 'g') : ' '
+    }
+    if (r === 4) return Math.abs(dx) <= 2 ? 'c' : ' '
+    if (r < 26) {
+      const half = r < 12 ? 1 : 2
+      if (Math.abs(dx) > half) return ' '
+      return dx > 0 ? 'n' : 'm'
+    }
+    if (r < 29) {
+      const half = 2 + (r - 26) * 2
+      return Math.abs(dx) <= half ? (dx > 0 ? 'n' : 'm') : ' '
+    }
+    return Math.abs(dx) <= 8 ? (r % 2 ? 'k' : 'm') : ' '
+  })
+  const body =
+    starField(30, 3, 90) +
+    cloud(p, 24, '#7a3d63', '#94507a', 8, 8, 120, 40) +
+    cloud(p, 18, '#7a3d63', '#94507a', 50, 14, 140, 100) +
+    skyline(p, 7, 30, 13, '#1d1530', '#ffd27a') +
+    p.sprite(monas, { f: '#ffcc33', g: '#ff9a1f', c: '#c9a24a', m: '#efe8da', n: '#c4bba8', k: '#9e9585' }, 31, 7) +
+    `<rect x="0" y="${43 * C}" width="${W}" height="${2 * C}" fill="#120c1c"/>` +
+    traffic(p, 43, 8, 5)
+  return wrap(p, ['#140c2a', '#3a1c4a', '#7a3550', '#d06a48'], '#ffffff12', '', body)
+}
+
+function kualalumpur(isThumb) {
+  const p = new Painter(103, isThumb, 'kl-')
+  const tower = grid(9, 40, (c, r) => {
+    const dx = c - 4
+    const half = r < 5 ? 0 : r < 9 ? 1 : r < 13 ? 2 : r < 17 ? 3 : 4
+    if (Math.abs(dx) > half) return ' '
+    if (r < 5) return 'a'
+    return (c + (r >> 1)) % 3 === 0 ? 'w' : c % 2 ? 'a' : 'b'
+  })
+  const bridge = ['kkkkkk', 'k    k']
+  const body =
+    starField(50, 9, 150) +
+    skyline(p, 11, 31, 12, '#0f1630', '#9fd3ff', 0.35) +
+    p.sprite(tower, { a: '#c9d2dc', b: '#9aa6b4', w: '#eaf6ff' }, 30, 5) +
+    p.sprite(tower, { a: '#c9d2dc', b: '#9aa6b4', w: '#eaf6ff' }, 45, 5) +
+    p.sprite(bridge, { k: '#7f8b9a' }, 39, 25) +
+    `<rect x="0" y="${43 * C}" width="${W}" height="${2 * C}" fill="#0a0f22"/>` +
+    traffic(p, 43, 8, 8)
+  return wrap(p, ['#050a1e', '#0c1640', '#1d2a64'], '#ffffff12', '', body)
+}
+
+function tokyo(isThumb) {
+  const p = new Painter(107, isThumb, 'tokyo-')
+  const rows = 36
+  const towerArt = grid(23, rows, (c, r) => {
+    const dx = c - 11
+    const t = r / rows
+    if (r < 6) return dx === 0 ? 'r' : ' '
+    let half = Math.round(0.5 + 10.5 * Math.pow(t, 1.7))
+    const isDeck = (r >= 14 && r <= 16) || (r >= 8 && r <= 9)
+    if (isDeck) half += 1
+    if (Math.abs(dx) > half) return ' '
+    // open legs at the foot
+    if (r > rows - 8 && Math.abs(dx) < half - 2 - Math.floor((r - (rows - 8)) * 0.4)) return ' '
+    if (isDeck) return (c + r) % 2 ? 'w' : 'y'
+    return Math.floor(r / 4) % 2 ? 'r' : 'R'
+  })
+  const body =
+    starField(40, 13, 120) +
+    skyline(p, 15, 30, 13, '#141024', '#ffe08a', 0.5) +
+    p.sprite(towerArt, { r: '#ff5a3c', R: '#f4efe6', w: '#fff6d8', y: '#ffd166' }, 52, 8) +
+    `<rect x="0" y="${43 * C}" width="${W}" height="${2 * C}" fill="#0c0a18"/>` +
+    traffic(p, 43, 10, 21)
+  return wrap(p, ['#0a0a22', '#1c1640', '#3a2050'], '#ffffff12', '', body)
+}
+
+function seoul(isThumb) {
+  const p = new Painter(109, isThumb, 'seoul-')
+  const hill = grid(50, 14, (c, r) => (r >= Math.round(Math.pow(Math.abs(c - 25) / 25, 2) * 13) ? (c + r) % 5 === 0 ? 'l' : 'h' : ' '))
+  const tower = grid(7, 24, (c, r) => {
+    const dx = c - 3
+    if (r < 7) return dx === 0 ? 'a' : ' '
+    if (r < 10) return Math.abs(dx) <= 3 ? (r === 8 ? 'w' : 'p') : ' '
+    if (r < 22) return Math.abs(dx) <= 0 ? 'a' : ' '
+    return Math.abs(dx) <= 2 ? 'b' : ' '
+  })
+  const body =
+    starField(40, 17, 110) +
+    cloud(p, 22, '#6a4a82', '#8462a0', 10, 9, 130, 20) +
+    p.sprite(hill, { h: '#1c3328', l: '#2a4a38' }, 16, 31) +
+    p.sprite(tower, { a: '#e9e4f2', b: '#b8b0c8', p: '#e9e4f2', w: '#ffd36b' }, 38, 9) +
+    skyline(p, 19, 36, 9, '#191428', '#ffcf8a', 0.5) +
+    traffic(p, 43, 8, 2)
+  return wrap(p, ['#120e2c', '#36245a', '#7a4a7a', '#c07a8a'], '#ffffff12', '', body)
+}
+
+function paris(isThumb) {
+  const p = new Painter(113, isThumb, 'paris-')
+  const rows = 38
+  const eiffel = grid(31, rows, (c, r) => {
+    const dx = c - 15
+    const t = r / rows
+    if (r < 4) return dx === 0 ? 'a' : ' '
+    const half = Math.max(1, Math.round(0.6 + 15 * Math.pow(t, 2)))
+    const isDeck = r === 14 || r === 26
+    const h = isDeck ? half + 1 : half
+    if (Math.abs(dx) > h) return ' '
+    if (isDeck) return 'd'
+    // legs only below the first deck, with an arch
+    if (r > 26) {
+      const arch = Math.round(half - 3 - Math.sqrt(Math.max(0, 9 - (rows - r) * 0.8)))
+      if (Math.abs(dx) < Math.max(1, half - 3) && r > 28 && Math.abs(dx) < arch + 2) return ' '
+      if (Math.abs(dx) < half - 3) return ' '
+    } else if (r > 18 && Math.abs(dx) < half - 2) return ' '
+    return (c + r) % 2 ? 'a' : 'b'
+  })
+  const body =
+    cloud(p, 26, '#ffffff', '#ffffff', 4, 6, 120, 30) +
+    cloud(p, 18, '#ffffff', '#ffffff', 50, 14, 150, 90) +
+    birds(p, 5, 4, '#5a4a6a') +
+    skyline(p, 23, 35, 8, '#cdb8c8', '#fff4dc', 0.3) +
+    p.sprite(eiffel, { a: '#7a5a3a', b: '#5e4430', d: '#4a3424' }, 24, 6) +
+    water(p, 43, 2, '#9fb8d8', '#ffffff', 3)
+  return wrap(p, ['#9ec9ee', '#cfe0f2', '#f6dfe0', '#f8cfc0'], '#3a2a4a10', '.gl{fill:#ffffff55}', body)
+}
+
+function london(isThumb) {
+  const p = new Painter(127, isThumb, 'london-')
+  const tower = grid(9, 38, (c, r) => {
+    const dx = c - 4
+    if (r < 3) return dx === 0 ? 'g' : ' '
+    if (r < 7) return Math.abs(dx) <= r - 3 ? 'g' : ' '
+    if (r < 9) return Math.abs(dx) <= 4 ? 'a' : ' '
+    if (r < 14) {
+      const dy = r - 11
+      if (Math.abs(dx) <= 4 && dx * dx + dy * dy <= 5) return dx === 0 && dy <= 0 ? 'k' : dy === 0 && dx === 1 ? 'k' : 'c'
+      return Math.abs(dx) <= 4 ? 'a' : ' '
+    }
+    return Math.abs(dx) <= 3 ? (c % 2 ? 'a' : 'b') : ' '
+  })
+  const palace = grid(40, 9, (c, r) => {
+    const spire = c % 6 === 0 ? 3 : 0
+    if (r < 3 - spire + 3 && !(c % 6 === 0 && r >= 0)) return r >= 3 ? 'a' : ' '
+    if (c % 6 === 0) return r >= 0 ? (r < 3 ? 'g' : 'a') : ' '
+    return r >= 3 ? (r % 2 && c % 2 ? 'w' : 'b') : ' '
+  })
+  let rain = ''
+  if (!isThumb) {
+    const r = rng(31)
+    for (let i = 0; i < 46; i++) {
+      const x = Math.floor(r() * (W + 40))
+      const y = Math.floor(r() * H)
+      const dur = (1.4 + r() * 0.8).toFixed(2)
+      rain += `<rect class="rn" x="${x}" y="${y}" width="1" height="6" fill="#a8bcd8" style="animation-duration:${dur}s;animation-delay:${(-r() * 2).toFixed(2)}s"/>`
+    }
+  }
+  const css = `.rn{opacity:0.45;animation-name:rain;animation-iteration-count:infinite;animation-timing-function:linear}
+@keyframes rain{from{transform:translate(0px,-280px)}to{transform:translate(-30px,280px)}}`
+  const body =
+    cloud(p, 34, '#3a4458', '#4a5670', 0, 4, 160, 20) +
+    cloud(p, 28, '#3a4458', '#4a5670', 44, 10, 180, 110) +
+    p.sprite(palace, { a: '#b39a64', b: '#8e7a50', g: '#c9ad6e', w: '#ffe09a' }, 2, 33) +
+    p.sprite(tower, { a: '#cfb37a', b: '#a88f5c', g: '#b89a5a', c: '#fff6d6', k: '#2a2418' }, 44, 4) +
+    water(p, 42, 3, '#1c2436', '#5a6a8a', 9) +
+    rain
+  return wrap(p, ['#1a2030', '#2a3448', '#3c4862'], '#ffffff10', css, body)
+}
+
+function roma(isThumb) {
+  const p = new Painter(131, isThumb, 'roma-')
+  const cols = 52
+  const rows = 17
+  const colosseum = grid(cols, rows, (c, r) => {
+    // the broken top falls away toward the left
+    const top = c < 22 ? Math.round(5 - c * 0.23) + Math.max(0, Math.round((22 - c) * 0.3)) : 0
+    const end = Math.min(c, cols - 1 - c)
+    if (end < 3 && r < 3 - end) return ' '
+    if (r < top) return ' '
+    const shade = end < 6 ? 'b' : 'a'
+    if (r < 4) return r === 2 && c % 4 === 2 ? 'd' : shade
+    const tier = Math.floor((r - 4) / 4)
+    const inTier = (r - 4) % 4
+    if (tier < 3 && inTier > 0 && c % 3 === 1) return 'd'
+    return shade
+  })
+  const body =
+    cloud(p, 22, '#ffffff', '#ffffff', 6, 5, 130, 10) +
+    cloud(p, 16, '#ffffff', '#ffffff', 46, 11, 150, 70) +
+    birds(p, 6, 8, '#6a5a4a') +
+    skyline(p, 37, 34, 9, '#e8c9a0', '#c47a4a', 0.25) +
+    p.sprite(colosseum, { a: '#dcc69c', b: '#bfa77a', d: '#6e5a40' }, 14, 23) +
+    p.sprite(grid(80, 4, () => 'g'), { g: '#a8a070' }, 0, 41, { glyph: false })
+  return wrap(p, ['#7fbfe8', '#b4dcf2', '#f2e6c8'], '#3a2a1a10', '.gl{fill:#3a2a1a44}', body)
+}
+
+function kairo(isThumb) {
+  const p = new Painter(137, isThumb, 'kairo-')
+  const pyramid = h =>
+    grid(h * 2 + 1, h, (c, r) => {
+      const dx = c - h
+      if (Math.abs(dx) > r + 1) return ' '
+      return dx < 0 ? ((c + r) % 3 === 0 ? 'A' : 'a') : (c + r) % 3 === 0 ? 'B' : 'b'
+    })
+  const dunes = grid(80, 6, (c, r) => (r >= 2 + Math.round(1.6 * Math.sin(c / 7) + Math.sin(c / 3)) ? (c + r) % 4 ? 's' : 'S' : ' '))
+  const sun = disc(6, (dx, dy) => (dy > 1 && dy % 3 === 0 ? ' ' : dy < -2 ? 'a' : dy < 2 ? 'b' : 'c'))
+  const pal = { a: '#f0c878', A: '#e2b862', b: '#b8863e', B: '#a87a36' }
+  const body =
+    starField(30, 41, 80) +
+    p.sprite(sun, { a: '#ffd27a', b: '#ff9a4a', c: '#f0604a' }, 58, 16) +
+    birds(p, 4, 12, '#3a2030') +
+    p.sprite(pyramid(16), pal, 6, 24) +
+    p.sprite(pyramid(12), pal, 34, 28) +
+    p.sprite(pyramid(7), pal, 58, 33) +
+    p.sprite(dunes, { s: '#d8a860', S: '#c8984e' }, 0, 39)
+  return wrap(p, ['#1a1236', '#4a2450', '#a04a4a', '#f0904a'], '#ffffff12', '', body)
+}
+
 export const SCENES = [
-  { id: 'fuji', name: 'Fuji Senja', build: fuji },
-  { id: 'sakura', name: 'Sakura', build: sakura },
-  { id: 'koi', name: 'Kolam Koi', build: koi },
-  { id: 'hotaru', name: 'Hotaru', build: hotaru },
-  { id: 'tsuki', name: 'Tsuki', build: tsuki },
-  { id: 'lentera', name: 'Lentera', build: lentera },
+  { id: 'jakarta', name: 'Jakarta', group: 'Ibukota', build: jakarta },
+  { id: 'kualalumpur', name: 'Kuala Lumpur', group: 'Ibukota', build: kualalumpur },
+  { id: 'tokyo', name: 'Tokyo', group: 'Ibukota', build: tokyo },
+  { id: 'seoul', name: 'Seoul', group: 'Ibukota', build: seoul },
+  { id: 'paris', name: 'Paris', group: 'Ibukota', build: paris },
+  { id: 'london', name: 'London', group: 'Ibukota', build: london },
+  { id: 'roma', name: 'Roma', group: 'Ibukota', build: roma },
+  { id: 'kairo', name: 'Kairo', group: 'Ibukota', build: kairo },
+  { id: 'fuji', name: 'Fuji Senja', group: 'Nippon', build: fuji },
+  { id: 'sakura', name: 'Sakura', group: 'Nippon', build: sakura },
+  { id: 'koi', name: 'Kolam Koi', group: 'Nippon', build: koi },
+  { id: 'hotaru', name: 'Hotaru', group: 'Nippon', build: hotaru },
+  { id: 'tsuki', name: 'Tsuki', group: 'Nippon', build: tsuki },
+  { id: 'lentera', name: 'Lentera', group: 'Nippon', build: lentera },
 ]
 
 const cache = new Map()

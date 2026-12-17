@@ -40,6 +40,54 @@ const PALETTES = {
     gray: ['#150a14', '#1d0f1b', '#251422', '#2d1929', '#fbece2', '#e0c9c0', '#b59b98'],
     msg: ['#251422', '#fbece2', '#4a1a1c', '#ffe3dc'],
   },
+  jakarta: {
+    mode: 'dark',
+    accent: '#ffb347',
+    gray: ['#150d22', '#1c122c', '#231836', '#2a1d3f', '#f8ebe2', '#dccbcf', '#ae9aaa'],
+    msg: ['#231836', '#f8ebe2', '#4a2630', '#ffe9d4'],
+  },
+  kualalumpur: {
+    mode: 'dark',
+    accent: '#7ec8ff',
+    gray: ['#070c1e', '#0d1428', '#131b33', '#19223d', '#eaf2fb', '#c8d4e6', '#97a6c0'],
+    msg: ['#131b33', '#eaf2fb', '#1e3456', '#e2f2ff'],
+  },
+  tokyo: {
+    mode: 'dark',
+    accent: '#ff6a4a',
+    gray: ['#0c0a1e', '#131028', '#1a1532', '#211a3b', '#f4eef6', '#d6cde0', '#a69cb8'],
+    msg: ['#1a1532', '#f4eef6', '#4a1e26', '#ffe4dc'],
+  },
+  seoul: {
+    mode: 'dark',
+    accent: '#c58cff',
+    gray: ['#110d24', '#18122e', '#1f1838', '#261d42', '#f3ecfa', '#d6cbe4', '#a89bbe'],
+    msg: ['#1f1838', '#f3ecfa', '#3a2456', '#f4e6ff'],
+  },
+  paris: {
+    mode: 'light',
+    accent: '#6a5acd',
+    gray: ['#ece6f0', '#f3eef6', '#faf7fc', null, '#22202e', '#46425a', '#5e5a72'],
+    msg: ['#fbf9fe', '#22202e', '#e4ddf6', '#24183e'],
+  },
+  london: {
+    mode: 'dark',
+    accent: '#d9b36a',
+    gray: ['#121722', '#181e2b', '#1e2534', '#242c3d', '#eef1f6', '#cdd3de', '#9ea8ba'],
+    msg: ['#1e2534', '#eef1f6', '#3a3220', '#fff2d6'],
+  },
+  roma: {
+    mode: 'light',
+    accent: '#b8572e',
+    gray: ['#efe6d6', '#f5eee2', '#fbf7f0', null, '#2a2218', '#4e4334', '#665a48'],
+    msg: ['#fdfaf4', '#2a2218', '#f2dccb', '#3a1c0e'],
+  },
+  kairo: {
+    mode: 'dark',
+    accent: '#f0b04a',
+    gray: ['#160f22', '#1d142c', '#241a36', '#2b1f3f', '#fbefe0', '#e0cebc', '#b39e8e'],
+    msg: ['#241a36', '#fbefe0', '#4a3018', '#fff0d6'],
+  },
 }
 
 const NAMES = ['surface-0', 'surface-1', 'surface-2', 'surface-3', 'text-primary', 'text-secondary', 'text-muted']
